@@ -1,0 +1,17 @@
+{
+  "name": "vision-forge",
+  "version": "1.1.0",
+  "private": true,
+  "description": "中文工业机器视觉检测工作台：相机采集、算子流程、测量判定与记录追溯",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test --test-concurrency=1 --test-timeout=180000 test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "modbus-serial": "8.0.25"
+  }
+}

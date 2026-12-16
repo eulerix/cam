@@ -1,0 +1,13 @@
+# 视觉检测工作台 Python 运行时（必需）
+# 安装：pip install -r requirements.txt
+# Windows 建议用 py -3 -m pip，Linux 建议在虚拟环境内安装（见 README「环境要求」）
+opencv-python-headless==4.13.0.90
+numpy==2.5.3
+onnxruntime==1.26.0
+pillow==13.0.0
+
+# 可选：一维条码识别（还需要系统 libzbar；不装时条码算子会返回明确错误）
+# pyzbar==0.1.9
+
+# 可选：YOLO .pt 推理（体积大，建议离线包安装；只用 ONNX 推理时无需安装）
+# ultralytics==8.3.0

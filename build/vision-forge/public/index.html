@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视觉检测工作台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand"><span class="brand-mark">视</span><div><b>视觉检测工作台</b><small>采集 · 流程 · 测量 · 追溯</small></div></div>
+  <nav class="menu-bar" aria-label="主菜单">
+    <div class="menu-wrap"><button class="menu-button" data-menu="file">方案</button><div class="menu-pop" id="menu-file" hidden>
+      <button data-click="btnNew">新建方案</button><button data-click="btnSaveRecipe">保存方案</button>
+      <button data-click="btnExportRecipes">导出方案</button><button data-click="btnImportRecipes">导入方案</button>
+      <hr><button data-click="btnDel" class="danger-text">删除当前方案</button>
+    </div></div>
+    <div class="menu-wrap"><button class="menu-button" data-menu="camera">相机</button><div class="menu-pop" id="menu-camera" hidden>
+      <button data-click="btnScan">扫描设备</button><button data-click="btnConnect">连接当前相机</button><button data-click="btnDisconnect">断开相机</button>
+      <button data-click="btnUpload">上传图片检测</button><hr><button data-inspector="camera">相机与调焦</button>
+    </div></div>
+    <div class="menu-wrap"><button class="menu-button" data-menu="flow">流程</button><div class="menu-pop" id="menu-flow" hidden>
+      <button data-click="btnAddBranch">添加条件分支</button>
+      <button id="btnOpDefault">恢复默认流程</button><button id="btnOpClear">清空流程</button>
+    </div></div>
+    <div class="menu-wrap"><button class="menu-button" data-menu="inspect">检测</button><div class="menu-pop" id="menu-inspect" hidden>
+      <button data-click="btnInspect">检测当前图</button><button data-click="btnCaptureInspect">拍照并检测</button>
+      <button data-click="btnAutoStart">连续执行</button><button data-click="btnAutoStop">停止连续执行</button>
+    </div></div>
+    <div class="menu-wrap"><button class="menu-button" data-menu="records">记录</button><div class="menu-pop" id="menu-records" hidden>
+      <button data-open-bottom="records">检测记录</button><button data-open-bottom="gallery">历史照片</button>
+      <button data-click="btnExport">导出当前记录 CSV</button><button data-click="btnExportVerbose">导出详细 CSV</button><button data-click="btnExportJson">导出 JSON</button>
+    </div></div>
+    <div class="menu-wrap"><button class="menu-button" data-menu="tools">工具</button><div class="menu-pop" id="menu-tools" hidden>
+      <button data-inspector="recipe">测量与标定</button><button data-inspector="tools">智能识别</button>
+      <button data-open-bottom="stats">统计与趋势</button><button data-open-bottom="sim">仿真测试</button>
+    </div></div>
+    <div class="menu-wrap"><button class="menu-button" data-menu="comm">通信</button><div class="menu-pop" id="menu-comm" hidden>
+      <button id="btnPlcOpen">可编程控制器（Modbus TCP）</button>
+    </div></div>
+  </nav>
+  <div class="header-status" aria-live="polite">
+    <span class="status-chip" id="hdrCamera" title="相机连接状态"><i class="status-dot"></i><span>相机未连接</span></span>
+    <span class="status-chip" id="hdrRun" title="连续执行状态"><i class="status-dot"></i><span>空闲</span></span>
+    <span class="status-chip" id="hdrYield" title="最近 24 小时良率"><i class="status-dot"></i><span>24h 良率 -</span></span>
+  </div>
+  <div class="top-recipe"><label for="recipeSel">当前方案</label><select id="recipeSel"></select></div>
+  <button id="btnLogout" class="ghost small" title="退出当前登录">退出登录</button>
+</header>
+
+<div id="healthBanner" class="health-banner" hidden></div>
+
+<main class="workspace" id="workspace">
+  <aside class="flow-pane" id="flowPane">
+    <div class="pane-title canvas-title">
+      <div class="pane-heading"><span>检测流程</span><span id="flowCount" class="count-badge">0 节点</span></div>
+      <span class="tiny-muted">单击编辑 · 拖动排版</span>
+    </div>
+    <div id="flowCanvas" class="flow-canvas">
+      <svg id="flowWires" class="flow-wires" aria-hidden="true"></svg>
+      <div id="cameraList" class="camera-node-layer"></div>
+      <ol id="opChain" class="flow-node-layer"></ol>
+      <div id="flowDropLine" class="flow-drop-line" hidden></div>
+    </div>
+    <div id="flowDropHint" class="flow-drop-hint" hidden></div>
+    <div id="opSummary" class="flow-summary"></div>
+  </aside>
+  <div id="resizeLeft" class="col-resizer" role="separator" aria-label="调整左侧流程画布宽度" aria-orientation="vertical" title="拖动调整左侧宽度"></div>
+
+  <section class="stage-pane" id="stagePane">
+    <div class="stage-toolbar">
+      <div class="stage-title"><b id="nodeBreadcrumb">图像源</b><span id="frameMeta">当前帧 #- · 未标定（仅 px）</span></div>
+      <div class="stage-actions">
+        <button id="btnUpload" class="ghost">上传图片</button>
+        <input id="fileInput" type="file" accept="image/*" hidden>
+        <button id="btnCapture" class="ghost">拍照</button>
+        <button id="btnCaptureInspect" class="primary">拍照并检测</button>
+        <button id="btnInspect" class="ghost">检测当前图</button>
+        <button id="btnReturnLive" class="ghost" hidden>返回实时画面</button>
+      </div>
+    </div>
+    <div class="canvas-shell" id="canvasShell">
+      <img id="canvas" alt="检测画面">
+      <canvas id="roiCanvas"></canvas>
+      <div class="canvas-badge" id="canvasBadge">等待图像</div>
+      <div id="focusHud" class="focus-hud" hidden></div>
+      <div id="dropHint" class="drop-hint" hidden>松开鼠标载入图片</div>
+      <div id="roiHint" class="roi-hint" hidden>在画面上按住左键拖出检测区域，Esc 取消</div>
+    </div>
+    <div class="inspect-control-bar">
+      <div class="auto-mini"><button id="btnAutoStart" class="ghost small">连续执行</button><button id="btnAutoStop" class="danger small" disabled>停止</button></div>
+      <label class="inline-field">间隔 ms<input id="autoInterval" type="number" value="1200" min="300"></label>
+      <div class="auto-counts"><span id="autoCount">已检 0</span><span id="autoOk" class="ok-text">合格 0</span><span id="autoNg" class="ng-text">不合格 0</span><span id="autoErr">错误 0</span></div>
+      <span id="autoMsg" class="msg"></span>
+    </div>
+    <div class="verdict-bar">
+      <div id="verdict">等待检测</div>
+      <div class="verdict-stats"><span id="statParts">零件 0</span><span id="statDefects">缺陷 0</span><span id="statTime">耗时 - ms</span><span id="statSize"></span></div>
+    </div>
+    <div id="failureReasons" class="failure-reasons" hidden></div>
+    <div id="recordWarnings" class="record-warnings" hidden></div>
+
+    <div id="resizeBottom" class="row-resizer" role="separator" aria-label="调整底部记录区域高度" aria-orientation="horizontal" title="拖动调整记录区域高度"></div>
+    <div class="bottom-panel" id="bottomPanel">
+      <div class="bottom-tabs">
+        <button class="bottom-tab active" data-bottom="records">检测记录</button>
+        <button class="bottom-tab" data-bottom="gallery">历史照片</button>
+        <button class="bottom-tab" data-bottom="stats">统计趋势</button>
+        <button class="bottom-tab" data-bottom="sim">仿真测试</button>
+      </div>
+      <div class="bottom-page" data-page="records">
+        <div class="record-toolbar">
+          <input id="recQuery" type="search" placeholder="搜索记录编号 / 帧哈希，回车查询">
+          <select id="recDecision"><option value="">全部结果</option><option value="OK">合格</option><option value="NG">不合格</option></select>
+          <select id="recSource"><option value="">全部来源</option><option value="camera">工业相机</option><option value="upload">上传图片</option><option value="simulation">仿真</option></select>
+          <button id="btnRecSearch" class="ghost small">查询</button><span id="recTotal" class="hint"></span><span class="flex-spacer"></span>
+          <button id="btnExport" class="ghost small">导出 CSV</button><button id="btnExportVerbose" class="ghost small">详细 CSV</button><button id="btnExportJson" class="ghost small">导出 JSON</button>
+          <button id="btnClear" class="danger small">清空记录</button>
+        </div>
+        <div class="scroll record-scroll"><table><thead><tr><th>时间</th><th>方案</th><th>结果</th><th>零件</th><th>缺陷</th><th>帧/来源</th><th>单位</th><th>耗时</th></tr></thead><tbody id="recBody"></tbody></table></div>
+      </div>
+      <div class="bottom-page" data-page="gallery" hidden>
+        <div class="record-toolbar"><label>照片结果<select id="galleryDecision"><option value="">全部</option><option value="OK">合格</option><option value="NG">不合格</option></select></label><span id="galleryTotal" class="hint"></span></div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </div>
+      <div class="bottom-page" data-page="stats" hidden><div id="statsBox" class="stats"></div><canvas id="trendChart" width="640" height="150" style="width:100%;height:auto;background:var(--panel2);border:1px solid var(--line);border-radius:6px;margin-top:8px"></canvas></div>
+      <div class="bottom-page" data-page="sim" hidden>
+        <div class="row"><button id="btnSimStart" class="ghost">启动连续仿真</button><button id="btnSimStop" class="danger" disabled>停止</button>
+          <label>场景<select id="simScenario"><option value="random">随机</option><option value="ok">全部合格</option><option value="ng">全部异常</option><option value="mixed">混合</option></select></label>
+          <label>间隔 ms<input id="simInterval" type="number" value="1500"></label><span id="simMsg" class="msg"></span><span id="simCount">已生成 0</span><span id="simPlc">输出记录 0</span></div>
+      </div>
+    </div>
+  </section>
+  <div id="resizeRight" class="col-resizer" role="separator" aria-label="调整右侧属性面板宽度" aria-orientation="vertical" title="拖动调整右侧宽度"></div>
+
+  <aside class="param-pane" id="paramPane">
+    <button id="paramRail" class="param-rail" hidden title="展开属性面板" aria-label="展开属性面板"><span class="rail-caret">‹</span><span class="rail-text">属性面板</span></button>
+    <section class="flow-quick-tools">
+      <div class="panel-title-row"><span class="param-section-title">流程与相机</span><span class="tiny-muted">选中节点后从算子库添加</span></div>
+      <div class="row quick-grid">
+        <button id="btnAddCamera" class="ghost small">添加相机</button>
+        <button id="btnAddBranch" class="ghost small">条件分支</button>
+        <button id="btnAutoLayout" class="ghost small">自动平铺</button>
+        <button id="btnSwapPanes" class="ghost small">左右交换</button>
+      </div>
+      <div id="addCameraForm" class="add-camera-form" hidden>
+        <label>相机名称<input id="newCamName" placeholder="如：工位 1 相机"></label>
+        <label>设备编号<input id="newCamId" placeholder="设备号，如 0；虚拟相机填 mock"></label>
+        <div class="row"><button id="btnSaveCamera" class="primary small">保存相机</button><button id="btnCancelCamera" class="ghost small">取消</button></div>
+      </div>
+    </section>
+    <section class="operator-library" id="operatorLibrary">
+      <div class="param-section-title">算子库 <span class="tiny-muted">点击添加到左侧流程</span></div>
+      <input id="opSearch" type="search" placeholder="搜索算子…">
+      <div id="opCatalog" class="op-catalog"></div>
+    </section>
+    <div id="resizeLibrary" class="row-resizer library-resizer" role="separator" aria-label="调整算子库高度" aria-orientation="horizontal" title="拖动调整算子库高度"></div>
+    <div class="inspector-head"><div><b id="inspectorTitle">相机属性</b><span id="inspectorSub">图像源</span></div><div class="inspector-head-actions"><span id="recipeState" class="tiny-muted"></span><button id="btnModuleTray" class="text-btn" title="显示或恢复隐藏的模块" aria-label="模块显示管理">模块</button><button id="btnCollapseParam" class="icon-btn-ghost" title="收起属性面板（也可双击右侧分隔条）" aria-label="收起属性面板">›</button></div>
+      <div id="moduleTray" class="module-tray" hidden>
+        <div class="module-tray-head"><b>面板模块</b><button id="btnModuleTrayClose" class="icon-btn-ghost" title="关闭">×</button></div>
+        <div id="moduleTrayList" class="module-tray-list"></div>
+        <div class="hint">拖动隐藏模块到面板中可恢复并插入；拖动模块标题左侧 ⠿ 可调整顺序。顺序、折叠与显示状态保存在本机。</div>
+      </div>
+    </div>
+
+    <section id="inspectorCamera" class="inspector-body">
+      <div class="param-section" data-module="camera-connect" data-title="设备与连接">
+        <div class="param-section-title">设备与连接</div>
+        <label>当前设备<select id="camSel"><option value="">扫描中…</option></select></label>
+        <label>采集后端<select id="camBackend"><option value="DSHOW">DirectShow（兼容）</option><option value="MSMF">Media Foundation</option><option value="AUTO">自动选择</option></select></label>
+        <div class="row"><button id="btnScan" class="ghost small">扫描</button><button id="btnConnect" class="primary small">连接</button><button id="btnDisconnect" class="ghost small">断开</button></div>
+        <div id="camMsg" class="msg"></div>
+      </div>
+      <div class="param-section focus-section" data-module="camera-focus" data-title="镜头调焦">
+        <div class="param-section-title">镜头调焦 <span id="focusSupportTag" class="tag-pill">检测中…</span></div>
+        <div id="focusMsg" class="hint">连接相机后可读取和调整镜头对焦。</div>
+        <div class="focus-readout"><span>当前对焦值</span><b id="focusReadout">-</b></div>
+        <input id="focusSlider" class="focus-slider" type="range" min="0" max="255" step="1" value="0" disabled aria-label="镜头对焦滑块">
+        <label class="inline-num">对焦值<input id="camFocus" type="number" step="0.1" placeholder="手动对焦值" disabled></label>
+        <div class="row focus-actions">
+          <button id="btnFocusRead" class="ghost small" disabled>读取</button>
+          <button id="btnFocusApply" class="primary small" disabled>应用对焦</button>
+        </div>
+        <div class="row focus-actions">
+          <button id="btnFocusNear" class="ghost small" disabled>− 微调</button>
+          <button id="btnFocusFar" class="ghost small" disabled>＋ 微调</button>
+          <button id="btnFocusAuto" class="ghost small" disabled>自动对焦</button>
+        </div>
+      </div>
+      <div class="param-section" data-module="camera-format" data-title="图像格式与镜头">
+        <div class="param-section-title">图像格式与镜头</div>
+        <div class="param-grid">
+          <label>分辨率宽<input id="camWidth" type="number" min="160" placeholder="默认"></label>
+          <label>分辨率高<input id="camHeight" type="number" min="120" placeholder="默认"></label>
+          <label>曝光<input id="camExposure" type="number" step="0.1" placeholder="自动/默认"></label>
+          <label>增益<input id="camGain" type="number" step="0.1" placeholder="自动/默认"></label>
+          <label class="check-line"><input id="camAutofocus" type="checkbox">自动对焦</label>
+        </div>
+        <button id="btnApplyCamera" class="ghost small block">下发参数并回读</button>
+        <div id="camParamMsg" class="hint"></div>
+        <div class="hint">焦距、曝光、分辨率是否可写取决于相机驱动和厂商 SDK；回读不一致时会明确提示。</div>
+      </div>
+      <div class="param-section" data-module="camera-info" data-title="当前相机配置">
+        <div class="param-section-title">当前相机配置</div>
+        <div id="cameraPropertySummary" class="hint">从左侧选择相机查看状态。</div>
+        <button id="btnDeleteCamera" class="danger small">删除此相机配置</button>
+      </div>
+    </section>
+
+    <section id="inspectorRecipe" class="inspector-body" hidden>
+      <div class="param-section" data-module="recipe-base" data-title="方案与基础判定">
+        <div class="param-section-title">方案与基础判定</div>
+        <label>方案名称<input id="f_name" type="text"></label>
+        <div class="param-grid">
+          <label>二值化阈值<input id="f_threshold" type="number"></label><label>目标直径<input id="f_targetDiameter" type="number"></label>
+          <label>公差 ±<input id="f_tolerance" type="number"></label><label>最小面积<input id="f_minArea" type="number"></label>
+          <label>最大面积<input id="f_maxArea" type="number"></label><label>缺陷面积阈值<input id="f_rejectArea" type="number"></label>
+          <label>曝光参考 μs<input id="f_exposure" type="number"></label><label>像素比例<input id="f_pixelScale" type="number" step="0.0001"></label>
+          <label>判定单位<select id="f_targetUnit"><option value="px">像素 px</option><option value="mm">毫米 mm（需标定）</option></select></label>
+          <label class="check-line"><input id="f_calibrated" type="checkbox">启用可信标定</label>
+        </div>
+      </div>
+      <div class="param-section" data-module="recipe-roi" data-title="全局检测区域">
+        <div class="param-section-title">全局检测区域</div>
+        <div class="param-grid"><label>X<input id="f_roiX" type="number"></label><label>Y<input id="f_roiY" type="number"></label><label>宽<input id="f_roiWidth" type="number"></label><label>高<input id="f_roiHeight" type="number"></label></div>
+        <div class="hint">算子自己的区域在左侧选中算子后单独设置。</div>
+      </div>
+      <div class="param-section" data-module="recipe-calib" data-title="两点标定">
+        <div class="param-section-title">两点标定</div>
+        <div class="param-grid"><label>像素距离<input id="calPixelDistance" type="number" min="2"></label><label>实际距离 mm<input id="calRealDistance" type="number" min="0.0001"></label></div>
+        <div class="row"><button id="btnCalibrate" class="ghost small">计算并保存</button><button id="btnApplyCalibration" class="ghost small">应用</button></div>
+        <div id="calMsg" class="msg"></div>
+      </div>
+      <div class="param-section" data-module="recipe-manage" data-title="方案管理">
+        <div class="param-section-title">方案管理</div>
+        <div class="row"><button id="btnSaveRecipe" class="primary small">保存方案</button><button id="btnNew" class="ghost small">新建</button><button id="btnDel" class="danger small">删除</button></div>
+        <div class="row"><button id="btnExportRecipes" class="ghost small">导出方案</button><label class="ghost small upload">导入方案<input id="importFile" type="file" accept=".json" hidden></label></div>
+        <button id="btnImportRecipes" hidden>导入方案</button>
+        <input id="importRecipes" type="file" accept=".json" hidden>
+        <div id="recipeMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <section id="inspectorOperator" class="inspector-body" hidden>
+      <div id="opInspector"></div>
+    </section>
+
+    <section id="inspectorTools" class="inspector-body" hidden>
+      <div class="param-section" data-module="tools-detect" data-title="智能识别"><div class="param-section-title">智能识别</div>
+        <label>模型<select id="yoloModel"><option value="">未加载模型</option></select></label>
+        <div class="row"><button id="btnYoloDetect" class="ghost small">识别当前图</button><button id="btnOnnxDetect" class="ghost small">快速推理</button><button id="btnExportOnnx" class="ghost small">导出模型</button></div>
+        <div id="yoloMsg" class="msg"></div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<div id="plcModal" class="modal" hidden>
+  <div class="modal-box small-modal">
+    <h2>可编程控制器通信 <button id="btnPlcClose" class="ghost" style="float:right">关闭</button></h2>
+    <div class="param-grid">
+      <label>地址<input id="plcHost" value="127.0.0.1"></label><label>端口<input id="plcPort" type="number" value="502"></label>
+      <label>站号<input id="plcUnit" type="number" value="1"></label><label>读取地址<input id="plcAddr" type="number" value="0"></label><label>长度<input id="plcLen" type="number" value="6"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="btnPlcConnect" class="small">连接</button><button id="btnPlcDisconnect" class="ghost small">断开</button><button id="btnPlcRead" class="ghost small">读取</button></div>
+    <div id="plcMsg" class="msg"></div><div id="plcVals" class="hint"></div>
+  </div>
+</div>
+
+<div id="detailModal" class="modal" hidden>
+  <div class="modal-box">
+    <h2>检测记录详情 <button class="ghost" id="btnCloseModal" style="float:right;padding:3px 12px">关闭</button></h2>
+    <img id="detailImg" alt="检测标注图" style="width:100%;border-radius:6px;border:1px solid var(--line)">
+    <div class="row" style="margin-top:6px"><a id="detailRawLink" href="#" target="_blank" hidden>查看原始图 ↗</a></div>
+    <div id="detailInfo" class="detail-info"></div><div id="detailMeasurements" class="measurement-table"></div>
+  </div>
+</div>
+<div id="toastHost" class="toast-host" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

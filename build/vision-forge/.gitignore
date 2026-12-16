@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+venv/
+
+# 运行期数据（配方、记录、图片、模型、鉴权口令）
+data/
+
+# 本地验证证据与日志
+evidence/
+*.log
+*.tmp

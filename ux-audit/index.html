@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vision-forge 操作习惯评估报告 · v1.1.0</title>
+<style>
+  :root{
+    --ink:#1b2430; --ink2:#3d4a5c; --dim:#6b7a8f; --line:#e2e8f0; --bg:#f6f8fb; --panel:#fff;
+    --acc:#2f6feb; --acc-soft:#e8f0ff; --p0:#c62828; --p0-soft:#fdecec; --p1:#b26a00; --p1-soft:#fff4e2;
+    --p2:#3f6b8f; --p2-soft:#eaf2f9; --ok:#1f7a4d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px 80px}
+  header.hero{background:linear-gradient(135deg,#101a2b,#1d3355 60%,#2a4a7a);color:#fff;padding:44px 0 34px;margin-bottom:26px}
+  header.hero .wrap{padding-bottom:0}
+  .kicker{font-size:12px;letter-spacing:.14em;color:#9fc0ee;text-transform:uppercase}
+  h1{font-size:30px;line-height:1.3;margin:10px 0 6px;font-weight:700}
+  .sub{color:#c9dbf3;font-size:14px}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .hero-meta span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-size:12px;color:#e6f0ff}
+  .verdict{background:rgba(255,255,255,.08);border-left:3px solid #7fb0ff;padding:14px 16px;margin-top:22px;border-radius:0 8px 8px 0;color:#eaf2ff;font-size:14px}
+  nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:28px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+  nav.toc a{color:var(--acc);text-decoration:none}
+  nav.toc a:hover{text-decoration:underline}
+  h2{font-size:21px;margin:44px 0 8px;padding-top:6px;border-top:2px solid var(--ink);display:inline-block;width:100%}
+  h3{font-size:16.5px;margin:26px 0 8px}
+  h4{font-size:14px;margin:18px 0 6px;color:var(--ink2)}
+  p{margin:8px 0}
+  small,.small{font-size:12px;color:var(--dim)}
+  code{background:#eef2f7;border:1px solid #e0e7f0;border-radius:4px;padding:1px 5px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre{background:#0f1a2b;color:#d7e3f5;padding:14px 16px;border-radius:8px;overflow:auto;font-size:12.5px;line-height:1.6}
+  pre code{background:none;border:0;color:inherit;padding:0}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0 18px;font-size:13px}
+  th{background:#eef3f9;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink2);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .p0{background:var(--p0-soft);color:var(--p0);border:1px solid #f3c6c6}
+  .p1{background:var(--p1-soft);color:var(--p1);border:1px solid #f0d9ae}
+  .p2{background:var(--p2-soft);color:var(--p2);border:1px solid #cfe0ee}
+  .done{background:#e9f7ef;color:var(--ok);border:1px solid #bfe6d1}
+  .note{background:#fff;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0}
+  .warn{background:#fff9ef;border:1px solid #f0dcb8;border-left:4px solid #d08a1e;border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0}
+  .cards{display:grid;grid-template-columns:1fr;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .card h4{margin:0 0 4px;font-size:15.5px;color:var(--ink)}
+  .card .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+  .card .id{font:600 12px ui-monospace,Menlo,monospace;color:var(--dim)}
+  .kv{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;margin-top:8px;font-size:13px}
+  .kv dt{color:var(--dim)}
+  .kv dd{margin:0}
+  ul{margin:6px 0 6px 20px;padding:0}
+  li{margin:3px 0}
+  .crit{background:#f5f9ff;border:1px dashed #c9dbf5;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:13px}
+  .crit b{color:var(--acc)}
+  .crit ul{margin:4px 0 0 18px}
+  figure{margin:18px 0}
+  figure img{width:100%;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+  figcaption{font-size:12.5px;color:var(--dim);margin-top:6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:860px){.grid2{grid-template-columns:1fr}}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:8px 0}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--dim)}
+  @media print{body{background:#fff}header.hero{background:#16233a !important;-webkit-print-color-adjust:exact}nav.toc{display:none}.card,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">UX / 操作习惯评估 · 交付件</div>
+    <h1>vision-forge 视觉检测工作台<br>操作习惯评估与改进清单</h1>
+    <div class="sub">以产线操作员、调试工程师、设备管理员三类角色的真实操作路径为线索：首次配置 · 换型 · 日常检测 · 异常处理 · 追溯查询</div>
+    <div class="hero-meta">
+      <span>评估对象：vision-forge v1.1.0（合并构建 2026-12-16 20:24）</span>
+      <span>实际运行：Node 22.23 / Python 3.13.5 / OpenCV 4.13</span>
+      <span>走查分辨率：1440×900 / 1366×768 / 1024×768</span>
+      <span>方式：真实启动 + 浏览器驱动 + 接口取证</span>
+      <span>2026-12-16</span>
+    </div>
+    <div class="verdict">
+      <b>一句话结论：</b>功能链路已经打通，但当前界面仍是“工程师调试工具”的形态——缺少运行/编辑模式与角色分级，缺少停机与报警这类产线必需反馈；在 1366×768 工控机上记录区几乎不可用，连续执行可以在没有相机、没有任何输出的情况下显示“运行中”。按本报告 P0 清单整改后，才适合放到产线由操作员独立使用。
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc">
+  <a href="#version">0. 版本核对</a>
+  <a href="#method">1. 方法</a>
+  <a href="#summary">2. 结论摘要</a>
+  <a href="#roles">3. 角色与任务</a>
+  <a href="#flows">4. 五条主线走查</a>
+  <a href="#findings">5. 问题与验收标准</a>
+  <a href="#keyence">6. 对标基恩士</a>
+  <a href="#roadmap">7. 改进路线图</a>
+  <a href="#metrics">8. 目标指标</a>
+  <a href="#appendix">9. 附录</a>
+</nav>
+
+<!-- ============ 0 ============ -->
+<h2 id="version">0. 版本核对：仓库里没有可运行版本，实际评估基于沙箱最新合并构建</h2>
+
+<p>你提到“源码在 cam 仓库（github eulerix/cam），可直接克隆运行”。核对结果如下：</p>
+
+<table>
+  <thead><tr><th>核对项</th><th>实际状态</th><th>证据</th></tr></thead>
+  <tbody>
+    <tr><td>远程仓库内容</td><td><b>只有 1 个提交，内容是 5 字节的 README</b>，没有任何源码、分支或发布物</td><td><code>git log</code> 仅 <code>2b27193 Initial commit</code>；<code>README.md</code> 内容为 <code># cam</code>；<code>git fetch origin main</code> 后仍相同</td></tr>
+    <tr><td>可运行版本来源</td><td>使用沙箱内最新合并构建 <code>vision-forge-final-merged.zip</code>（v1.1.0，2026-12-16 20:24，合并通讯/视觉/算法/前端四线）</td><td><code>package.json</code> version 1.1.0；<code>README.md</code>“并行交付合并说明”</td></tr>
+    <tr><td>运行模式（编辑/运行）</td><td><b>未包含</b></td><td><code>public/app.js</code> 无 mode 状态；DOM 无模式开关；运行态与编辑态共用同一套按钮</td></tr>
+    <tr><td>权限分级（操作员/调试/管理员）</td><td><b>未包含</b></td><td><code>lib/auth.js</code> 只有一个 <code>admin</code> 账号，无 role/角色表，接口无 403 分支；记录中无操作人字段</td></tr>
+    <tr><td>配方发布锁定</td><td><b>未包含</b></td><td><code>modules/recipes.js</code> 与 <code>/api/recipes</code> 无版本号、发布状态、锁定字段；任意保存立即生效</td></tr>
+    <tr><td>通信配置</td><td><b>仅部分</b>：后端已具备映射/超时/重试/重连/读写，界面只暴露 5 个字段</td><td>后端 <code>modules/plc.js</code> 支持 <code>mapping/timeoutMs/retries/reconnect</code>；弹窗只有 地址/端口/站号/读取地址/长度 + 连接/断开/读取（见 §4.5、A-05）</td></tr>
+    <tr><td>数据现状</td><td><code>data/db.json</code> 的 <code>meta</code> 为空（PLC 配置从未落库）；259 条检测记录中 243 条为旧格式无来源字段</td><td>直接读取 <code>data/db.json</code> 与 <code>data/records/*.jsonl</code></td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <b>结论适用范围：</b>本报告所有结论针对 <b>v1.1.0 合并构建</b>。你提到的“最新版已包含运行模式、权限分级、配方发布锁定”在该构建中不存在；若另有一份更新的构建，请提供构建包或仓库地址，我会针对差异部分补充走查。报告中的 A-07（模式/权限/发布锁定）按“新增功能”的验收标准给出，而不是按“修复”给出。
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="method">1. 评估方法：真实运行，不只看代码</h2>
+<div class="grid2">
+  <div>
+    <ul>
+      <li>本地启动两条实例：存量数据（259 条记录）与**全新空数据目录**（模拟新机首次部署）。</li>
+      <li>接入虚拟相机（<code>VF_ENABLE_MOCK_CAMERA=1</code>，设备号 <code>mock</code>）走完整首配；用真实样例图走上传复检。</li>
+      <li>用浏览器驱动真实点击、真实接口调用，记录每一步的点击次数、输入次数、耗时和界面反馈。</li>
+      <li>对关键结论做接口级复核（<code>/api/auto/status</code>、<code>/api/stats</code>、<code>/api/records.csv</code>、<code>/api/records</code>），避免“看起来对”。</li>
+      <li>三档分辨率实测布局：1440×900、1366×768、1024×768（含记录区可视行数与横向溢出像素）。</li>
+    </ul>
+  </div>
+  <div>
+    <figure>
+      <img src="assets/01-fresh.png" alt="全新数据目录首次进入工作台">
+      <figcaption>全新数据目录首次进入：顶部红色“环境不可用”（实为可选组件缺失）、默认相机“设备 1”并未连接、画布全黑、无任何引导。</figcaption>
+    </figure>
+  </div>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="summary">2. 结论摘要</h2>
+
+<h3>2.1 最影响产线使用的 7 个问题</h3>
+<table>
+  <thead><tr><th>#</th><th>问题</th><th>现场后果</th><th>级别</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td>没有相机也能“启动成功”连续执行（toast 提示“已启动”，顶栏“连续执行中”，实际等待、0 计数、无告警）</td><td>产线空转，操作员以为在检</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="num">2</td><td>相机掉线后连续执行仍显示“运行中”，只在角落留一行 11px 灰字，无声音、无红条、不停机</td><td>漏检不被发现，NG 品流入下道工序</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="num">3</td><td>1366×768 下记录表可视行数为 <b>0</b>（可视 57px，表头 32px + 行 34px）；1024×768 同样为 0 且横向溢出 385px</td><td>追检查不了、查不动，只能导出 CSV</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="num">4</td><td>PLC 未连接时检测照常出“合格”，记录 <code>plcError=null</code>，界面无任何“结果未输出”提示</td><td>判定有了、执行机构没动，且事后查不出</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="num">5</td><td>连续执行中切换方案：界面显示“测试配方A”，<code>/api/auto/status</code> 仍是 <code>default</code></td><td>换型后按错误标准判定</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="num">6</td><td>点一行记录会把主画面切成该历史帧，再点“检测当前图”会用旧帧再落一条记录（实测 258→259，帧 #17 重复）</td><td>追溯动作污染生产数据</td><td><span class="chip p0">P0</span></td></tr>
+    <tr><td class="num">7</td><td>全部危险操作对所有人开放：清空记录、删方案、删相机、改标定；无审计；清空文案还写“只清索引”，实际删除全部记录文件</td><td>一次误点，追溯链断裂且查不到是谁</td><td><span class="chip p0">P0</span></td></tr>
+  </tbody>
+</table>
+
+<h3>2.2 关键实测数字</h3>
+<table>
+  <thead><tr><th>指标</th><th>实测</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>最短出结果路径</td><td class="num">3 次点击</td><td>登录 → 上传图片 → 检测当前图（用默认方案）</td></tr>
+    <tr><td>完整首次配置</td><td class="num">25 次点击 / 12 次输入 / 18.4s</td><td>加相机→连接→新建方案→填参→加 2 个算子→保存→上传→检测→两点标定→再保存→PLC 连接；跨 4 个区域、6 次二级菜单</td></tr>
+    <tr><td>记录表可视行</td><td class="num">0 / 2 / 0 行</td><td>1366×768 / 1440×900 / 1024×768</td></tr>
+    <tr><td>同一动作的入口数</td><td class="num">12 个动作 ×2 入口</td><td>保存/新建/删除方案、扫描/连接/断开、上传、拍照并检测、检测当前图、连续执行、停止、导出、记录页签</td></tr>
+    <tr><td>导出与筛选一致性</td><td class="num">100 条（NG 92） vs CSV 258 行</td><td>“导出 CSV”不携带任何筛选条件</td></tr>
+    <tr><td>统计口径</td><td class="num">total 9 / last24h 13</td><td><code>/api/stats?recipeId=default</code> 两个数字互相矛盾；顶栏 24h 良率还包含仿真与上传记录</td></tr>
+    <tr><td>掉线后持续“运行中”</td><td class="num">&gt;12s 无变化</td><td><code>running=true, errors=1, waiting=true</code>，仅一行灰字提示</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 3 ============ -->
+<h2 id="roles">3. 三类角色与真实任务模型</h2>
+<table>
+  <thead><tr><th>角色</th><th>频次</th><th>核心任务</th><th>当前阻碍</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>产线操作员</b></td>
+      <td>每班</td>
+      <td>换型、启动/停止连续执行、看判定、异常时第一时间停机并叫工程师、按班次查记录</td>
+      <td>启动无预检、掉线不报警、危险按钮与工程师同权、记录区看不见</td>
+    </tr>
+    <tr>
+      <td><b>调试工程师</b></td>
+      <td>换型/新线</td>
+      <td>建方案、调阈值与算子、两点标定、验证首件、下发 PLC、处理误判</td>
+      <td>首配路径长且分散、标定不能在画面取点、PLC 映射无处可配、改完不知道有没有保存</td>
+    </tr>
+    <tr>
+      <td><b>设备管理员</b></td>
+      <td>每周/事件驱动</td>
+      <td>账号与权限、方案版本与发布、通信参数、审计与追溯导出、备份</td>
+      <td>单账号、不能改密、无角色、无审计、无发布版本、导出不可控</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>根本矛盾：</b>三类角色共用同一套三栏界面和同一组按钮。当前版本用“把入口复制到菜单里”的方式缓解可发现性，代价是同一动作有 2 个入口、危险操作与日常操作混排。正确方向是<b>用模式和角色把界面分层</b>，而不是继续加按钮。
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="flows">4. 五条主线走查</h2>
+
+<h3>4.1 首次配置（调试工程师，新机部署）</h3>
+<p><b>实测路径与代价：</b>25 次点击 / 12 次输入 / 18.4s（虚拟相机）。真实相机还要多一次“扫描”等待（后端 Python 扫描超时上限 45s）。</p>
+<table>
+  <thead><tr><th>步骤</th><th>操作</th><th>点击</th><th>所在区域</th><th>问题</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td>登录</td><td class="num">1</td><td>登录页</td><td>—</td></tr>
+    <tr><td class="num">2</td><td>添加相机 → 填名称/设备号 → 保存相机 → 选中相机 → 连接</td><td class="num">4</td><td>右栏→左栏</td><td>“设备编号”对操作员是黑话；新增相机与“扫描设备”是两条互不相通的路</td></tr>
+    <tr><td class="num">3</td><td>方案菜单 → 新建方案 → 切到工具菜单 → 测量与标定</td><td class="num">5</td><td>顶栏×2 + 右栏</td><td>新建后顶栏仍显示旧方案名（见 A-09）</td></tr>
+    <tr><td class="num">4</td><td>填名称/阈值/目标/公差</td><td class="num">4 输入</td><td>右栏</td><td>10 个参数平铺，无“常用/高级”分层</td></tr>
+    <tr><td class="num">5</td><td>搜索算子 → 点击添加（×2）</td><td class="num">2 + 2 输入</td><td>右栏</td><td>添加后右栏被算子检查器占用，“保存方案”按钮消失，只能走菜单</td></tr>
+    <tr><td class="num">6</td><td>方案菜单 → 保存方案</td><td class="num">3</td><td>顶栏</td><td>保存无版本/无发布概念</td></tr>
+    <tr><td class="num">7</td><td>上传图片 → 检测当前图</td><td class="num">3</td><td>舞台工具条</td><td>相机在线时上传帧会被实时流覆盖（A-16）</td></tr>
+    <tr><td class="num">8</td><td>工具菜单 → 测量与标定 → 填像素距离/实际距离 → 计算并保存</td><td class="num">3 + 2 输入</td><td>顶栏+右栏</td><td><b>不能在画面上取两点</b>，像素距离要自己去别处量（A-11）</td></tr>
+    <tr><td class="num">9</td><td>再保存方案</td><td class="num">3</td><td>顶栏</td><td>标定后自动切 mm 并换算目标值，但无确认提示</td></tr>
+    <tr><td class="num">10</td><td>通信菜单 → 打开 PLC → 填端口 → 连接</td><td class="num">3 + 1 输入</td><td>顶栏+弹窗</td><td>无映射、无超时/重连、失败只给英文 <code>ECONNREFUSED</code></td></tr>
+  </tbody>
+</table>
+
+<figure>
+  <img src="assets/08-config-done.png" alt="首次配置完成后的界面">
+  <figcaption>首配完成后：连续执行已跑出 2 条记录，但判定“不合格”、PLC 弹窗报 <code>connect ECONNREFUSED</code>，界面没有任何“配置是否成功”的结论，也没有“首件验证”这一步。</figcaption>
+</figure>
+
+<p><b>核心缺口：</b>没有“配置向导 + 就绪检查”。工程师必须自己知道顺序（相机→方案→标定→判定→通信），系统不告诉他“还差什么”，也没有“配置完成，可以投产”这个状态。</p>
+
+<h3>4.2 换型（操作员，每班 1–4 次）</h3>
+<p><b>表面路径很短：</b>顶栏“当前方案”下拉 → 选方案，1 次点击。但这条最短路径隐藏了 5 个风险：</p>
+<ul>
+  <li><b>未保存改动静默丢弃：</b>把目标直径改成 999，状态仍显示“已加载当前方案”；切走再切回，999 消失，无任何提示。</li>
+  <li><b>运行中切方案不生效：</b>界面切到“测试配方A”，<code>/api/auto/status</code> 的 <code>recipeId</code> 仍是 <code>default</code>，顶栏也不提示“当前执行的是另一个方案”。</li>
+  <li><b>无换型检查清单：</b>没有“首件确认、计数复位、PLC 复位、清空上一批结果”这些步骤，也没有强制项。</li>
+  <li><b>无版本锁定：</b>方案保存即生效，任何人可改；记录只写方案名，不写版本号，事后无法确认“这批用的是哪一版”。</li>
+  <li><b>方案列表无管理：</b>下拉里 12 个测试方案（含 <code>?????</code>、<code>OpenCV extra</code> 之类），无搜索、无分组、无备注，工控机上很难选对。</li>
+</ul>
+
+<h3>4.3 日常检测（操作员）</h3>
+<p><b>实测：</b>点“连续执行”立即返回成功；顶栏进入“连续执行中”；计数区显示已检/合格/不合格/错误。正常帧检测 24–59ms，节奏不是瓶颈。</p>
+<ul>
+  <li><b>启动无预检</b>（P0）：没有相机、没有图像也能“启动成功”。实测 <code>running=true, waiting=true, count=0</code>，仅一条 toast“连续执行已启动”。</li>
+  <li><b>运行状态有两处“停止”</b>（舞台控制条 + 检测菜单），但“连续执行中”这个顶栏芯片本身不可点击，不能一键停。</li>
+  <li><b>间隔输入框在运行中可编辑</b>，但不会生效（后端只在 start 时读取），没有任何提示。</li>
+  <li><b>NG 只靠肉眼</b>：判定条变红，但无蜂鸣、无外部报警灯状态、无“NG 数量超阈值停机”策略。</li>
+  <li><b>结果确认要跨 3 处看</b>：判定条（结果）、处理建议（原因）、记录表（历史）；主画面标注图与统计分离。</li>
+</ul>
+
+<h3>4.4 异常处理（操作员 + 设备管理员）</h3>
+<p><b>实测掉线：</b>连续执行中调用断开相机，12 秒内 <code>running</code> 始终为 <code>true</code>，<code>errors</code> 停在 1，<code>waiting=true</code>；界面只有控制条里一行“相机已断开或重新连接，本次迟到帧已丢弃”。</p>
+<figure>
+  <img src="assets/06-offline.png" alt="相机掉线后的界面状态">
+  <figcaption>掉线现场：顶栏同时显示“相机连接异常”和“连续执行中”，页面无红色告警条、无声音，唯一提示是计数条旁的一行小字。</figcaption>
+</figure>
+<ul>
+  <li><b>“连续失败 5 次自动停止”覆盖不到掉线</b>：掉线后不抛异常，而是长期 <code>waiting</code>，保护逻辑不触发。</li>
+  <li><b>错误分散在 5 个位置</b>：<code>camMsg / autoMsg / plcMsg / calMsg / recipeMsg</code> + toast（3.4s 消失）。没有统一事件/报警中心。</li>
+  <li><b>错误文案不面向现场</b>：PLC 失败直接显示 <code>connect ECONNREFUSED 127.0.0.1:1502</code>，没有“检查网线/站号/端口/PLC 上电”。</li>
+  <li><b>恢复无引导</b>：重连后不会提示“已恢复，请确认首件”，计数是否延续也没有说明。</li>
+</ul>
+
+<h3>4.5 追溯查询（设备管理员 / 质量）</h3>
+<figure>
+  <img src="assets/02-1366.png" alt="1366×768 下的工作台">
+  <figcaption>1366×768 实际效果：记录区只剩表头和一条被裁切的行，底部出现横向滚动条；右栏需要滚动才能看到判定与标定。</figcaption>
+</figure>
+<ul>
+  <li><b>可视行 0</b>：底部面板 190px，记录表滚动区仅 57px（表头 32 + 行 34）。1440×900 也只有 2 行。</li>
+  <li><b>筛选维度不足</b>：只有“结果/来源/关键词”，<b>没有时间范围、没有方案</b>（后端 <code>from/to</code> 已支持，前端没接）。</li>
+  <li><b>没有分页</b>：固定 <code>limit=100</code>。实测更早的记录（10 月 23 日）只能通过 <code>offset</code> 接口取，界面无入口。</li>
+  <li><b>导出与筛选脱钩</b>：界面筛出 92 条 NG，点“导出 CSV”得到 258 行全量。</li>
+  <li><b>点行即改写主画面</b>：点记录后 <code>frameMeta</code> 变成该历史帧，接着点“检测当前图”会用旧帧再落一条记录（实测 258→259）。</li>
+  <li><b>记录缺追溯要素</b>：无操作员、无班次/批次、无方案版本；详情只有“关闭 / 查看原始图”，不能导出单条、不能上下条翻页。</li>
+  <li><b>清空文案误导</b>：确认框写“清空记录索引？图像归档文件不会删除”，实际删除的是全部分月 <code>.jsonl</code> 记录文件。</li>
+</ul>
+
+<figure>
+  <img src="assets/03-1024.png" alt="1024×768 下的工作台">
+  <figcaption>1024×768：顶栏主菜单被挤成两行并出现横向滚动，“通信”入口跑出屏幕；记录区只剩表头。</figcaption>
+</figure>
+
+<!-- ============ 5 ============ -->
+<h2 id="findings">5. 问题清单与可执行验收标准</h2>
+<div class="legend">
+  <span><span class="chip p0">P0</span> 影响生产正确性/数据可信度，投产前必须解决</span>
+  <span><span class="chip p1">P1</span> 显著增加操作成本或出错概率，首批迭代解决</span>
+  <span><span class="chip p2">P2</span> 体验优化，可排后</span>
+  <span>成本：S ≤0.5 人日 · M 1–2 人日 · L 3–5 人日 · XL &gt;5 人日（粗估，含前后端与自测）</span>
+</div>
+
+<div class="cards">
+
+<div class="card">
+  <div class="head"><span class="id">A-01</span><b>连续执行缺少启动预检，无图像也能“启动成功”</b><span class="chip p0">P0</span><span class="chip p2">成本 S</span><span class="chip p2">操作员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>未连接相机时点“连续执行”，toast 显示“连续执行已启动”，顶栏变为“连续执行中”，但 <code>/api/auto/status</code> 为 <code>running=true, waiting=true, count=0, errors=0</code>，界面无任何异常提示。</dd>
+    <dt>证据</dt><dd><code>assets/07-nocam.png</code>；实测接口返回 <code>{"running":true,"count":0,"errors":0,"waiting":true,"lastError":null}</code>。</dd>
+    <dt>影响</dt><dd>产线空转、0 产出，操作员与班长都以为在检测；这是最典型的“看起来正常”的失效。</dd>
+    <dt>建议</dt><dd>启动前预检：可用图像源（相机在线或已载入帧）、方案有效、标定状态、必要时 PLC 在线；任一不满足则拒绝启动，并把焦点定位到缺失项控件；后端 <code>/api/auto/start</code> 同步返回 409。</dd>
+  </div>
+  <figure>
+    <img src="assets/07-nocam.png" alt="无相机时连续执行显示运行中">
+    <figcaption>无相机时的界面：顶栏“连续执行中”、计数“已检 0 合格 0 不合格 0 错误 0”，没有任何报错。</figcaption>
+  </figure>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>无相机、无当前帧时点击“连续执行”：提示“未连接相机，无法开始检测”并出现“去连接相机”按钮；顶栏<b>不</b>出现“连续执行中”；<code>/api/auto/start</code> 返回 409 且 <code>code=NO_SOURCE</code>。</li>
+      <li>有相机但连续 3 个采集周期无新帧：状态变为“等待图像（无新帧）”橙色，计数停止增长，并写入事件中心。</li>
+      <li>启动按钮在预检不通过时置灰，hover 显示缺失项清单。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-02</span><b>相机掉线不停机、无报警、无可感知提示</b><span class="chip p0">P0</span><span class="chip p2">成本 M</span><span class="chip p2">操作员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>运行中断开相机，12 秒内一直显示“连续执行中”；唯一提示是控制条里一行 11px 灰字“相机已断开或重新连接，本次迟到帧已丢弃”；无声音、无红色横幅、无自动暂停。</dd>
+    <dt>证据</dt><dd><code>assets/06-offline.png</code>；轮询 8 次 <code>running=true</code>、<code>errors</code> 恒为 1、<code>consecutiveErrors=1</code>（保护阈值 5 永不触发）。</dd>
+    <dt>影响</dt><dd>掉线期间的产品全部未经检测，且现场无感知；README 里“连续失败 5 次自动停止”的保护对最常见故障无效。</dd>
+    <dt>建议</dt><dd>把“N 个周期无新帧/相机断开”纳入连续失败计数；触发即暂停连续执行、顶栏相机芯片转红并闪烁、页面顶部红色告警条（含时间/原因/影响/建议）、可选蜂鸣；恢复后需人工确认首件再继续。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>相机断开后 ≤2s：顶栏出现红色“相机离线”芯片（带闪烁），页面顶部出现红色告警条，文案含“连续执行已暂停、当前产品未检测”。</li>
+      <li>连续执行状态变为“已暂停（相机离线）”，计数不再增加；事件中心新增 1 条 pause 事件（含时间与原因）。</li>
+      <li>重新连接后不自动恢复检测，需点击“恢复运行”，并提示“请确认首件后再继续”。</li>
+      <li>“5 次连续失败停止”逻辑同样覆盖“长时间无新帧”（有单测覆盖该分支）。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-03</span><b>记录/追溯区在工控机分辨率下几乎不可用</b><span class="chip p0">P0</span><span class="chip p2">成本 S</span><span class="chip p2">操作员/管理员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>1366×768：底部面板 190px，记录表滚动区 57px，表头 32px、行高 34px → <b>可视行数 0</b>，并出现 55px 横向溢出。1440×900：2 行。1024×768：0 行 + 385px 横向溢出，顶栏菜单换行滚动，“通信”入口不可见。</dd>
+    <dt>证据</dt><dd><code>assets/02-1366.png</code>、<code>assets/03-1024.png</code>；布局实测数据见 §8。</dd>
+    <dt>影响</dt><dd>追溯、核对、按班次查看几乎无法进行，操作员被迫用 CSV；顶栏菜单在 1024 下不可达等于功能消失。</dd>
+    <dt>建议</dt><dd>记录表列精简（合并“帧/来源”“单位/耗时”）、行高压到 28px、表头 28px；底部面板默认高度按分辨率自适应并记住上次值；提供“记录区最大化”按钮；顶栏在 ≤1200px 折叠为“更多”菜单而非横向滚动。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>1366×768 默认进入即可见 ≥8 行记录（含吸顶表头），无横向滚动条。</li>
+      <li>1024×768 可见 ≥6 行、无横向滚动；顶栏所有菜单项（含“通信”）在首屏可见，不出现横向滚动。</li>
+      <li>拖动记录区分隔条后刷新页面，高度保持；点击“最大化记录区”后可见 ≥15 行。</li>
+      <li>在 1440×900 / 1366×768 / 1024×768 三档截图中，主画面不被压到 &lt;300px 高。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-04</span><b>点记录行会改写主画面，可用历史帧重复落库</b><span class="chip p0">P0</span><span class="chip p2">成本 M</span><span class="chip p2">操作员/管理员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>点击记录行 → 打开详情弹窗，同时把主画面切到该记录帧（<code>frameMeta</code> 变为“帧 #17”）。关闭弹窗后点“检测当前图”，会用 #17 再生成一条记录（总数 258→259，<code>trigger=manual</code>），无任何提示。</dd>
+    <dt>证据</dt><dd>实测 <code>total</code> 258→259、<code>frameId</code> 17 重复；<code>assets/05-detail.png</code>。</dd>
+    <dt>影响</dt><dd>追溯动作会污染生产数据与良率；同一零件被重复计数；操作员以为在检新件。</dd>
+    <dt>建议</dt><dd>记录详情默认只读、不写 <code>currentFrame</code>；需要复检时使用显式“以此帧复检”按钮，进入只读复检态（标题标明“复检：记录 xxx”），落库时 <code>trigger=recheck</code> 并写 <code>recheckOf</code>；主流程检测按钮在“正在查看历史结果”时禁用或强制切回实时。</dd>
+  </div>
+  <figure>
+    <img src="assets/05-detail.png" alt="记录详情弹窗">
+    <figcaption>记录详情：只有“关闭 / 查看原始图”，没有复检、上一条/下一条、单条导出；同时主画面已被切到该历史帧。</figcaption>
+  </figure>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>点击记录行：只打开详情弹窗，主画面、<code>frameMeta</code>、<code>canvasBadge</code> 三项均不变化。</li>
+      <li>详情内“复检此帧”需二次确认；生成的记录带 <code>trigger=recheck</code>、<code>recheckOf=原记录id</code>，记录列表可识别。</li>
+      <li>处于历史结果态时点“检测当前图”：提示“当前为历史记录，请返回实时画面”，不发起 <code>/api/inspect</code>。</li>
+      <li>回归用例：任选 3 条历史记录执行上述操作，<code>/api/stats</code> 的 total 不因“查看”而变化。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-05</span><b>PLC 静默不输出，配置能力与后端严重不匹配</b><span class="chip p0">P0</span><span class="chip p2">成本 M</span><span class="chip p2">调试/管理员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>PLC 未连接时检测照常判定，记录 <code>plcError=null</code>、<code>warnings</code> 为空，界面无提示（<code>plcWriteResult</code> 在未连接时直接 return）。通信弹窗只有 地址/端口/站号/读取地址/长度 + 连接/断开/读取；无 OK/NG 线圈、零件数寄存器映射，无超时/重试/重连，无状态与统计，无测试写入。</dd>
+    <dt>证据</dt><dd><code>assets/04-plc.png</code>；接口 <code>/api/plc/status</code> 返回 <code>status=reconnecting</code> 而记录 <code>plcError=null</code>；后端 <code>modules/plc.js</code> 已支持 <code>mapping/timeoutMs/retries/reconnect</code>。</dd>
+    <dt>影响</dt><dd>判定成功但执行机构不动作，产线停摆却查不出原因；换线时无法配置线圈地址，只能改环境变量或直接改库。</dd>
+    <dt>建议</dt><dd>补齐通信页：连接参数（超时/重试/重连区间）、输出映射（OK 线圈 / NG 线圈 / 零件数寄存器，可保存）、状态卡（状态/最后错误/重连次数/下次重连）、读写测试（含线圈与输入寄存器）；顶栏增加 PLC 状态芯片；未连接时的检测结果在结果区与记录中标注“未输出”。</dd>
+  </div>
+  <figure>
+    <img src="assets/04-plc.png" alt="PLC 通信配置弹窗">
+    <figcaption>当前通信弹窗的全部可配置项：地址、端口、站号、读取地址、长度；失败只回显英文 <code>ECONNREFUSED</code>，无映射、无超时、无状态卡。</figcaption>
+  </figure>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>通信页可编辑并持久化 <code>coilOk/coilNg/regCount</code>、超时、重试、重连开关；重启服务后配置仍生效（<code>db.meta.plcConfig/plcMapping</code> 非空）。</li>
+      <li>顶栏新增 PLC 芯片，状态三态（已连接/重连中/未连接），断开时变红；点击芯片打开通信页状态卡。</li>
+      <li>PLC 未连接时执行检测：判定条旁出现黄色“结果未输出到 PLC”标记；记录 <code>plcError='PLC_NOT_CONNECTED'</code>，列表“耗时”列显示 ⚠，导出 CSV 含该字段。</li>
+      <li>“测试写入”可分别写 OK 线圈、NG 线圈、零件数寄存器，并在界面回显写入结果与耗时。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-06</span><b>连续执行中切换方案，界面与实际执行不一致</b><span class="chip p0">P0</span><span class="chip p2">成本 S</span><span class="chip p2">操作员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>运行中把顶栏方案从“标准零件检测”切到“测试配方A”，顶栏与右栏都显示“测试配方A”，但 <code>/api/auto/status</code> 的 <code>recipeId</code> 仍为 <code>default</code>；无提示、无阻拦，后续检测仍按旧方案判定。</dd>
+    <dt>证据</dt><dd>实测 <code>{"recipeId":"default","running":true,"uiRecipe":"测试配方A"}</code>。</dd>
+    <dt>影响</dt><dd>换型后按错误标准判定，可能整批误判为 OK 或 NG。</dd>
+    <dt>建议</dt><dd>运行中切换方案必须走“停止 → 切换 → 启动”的显式流程；未确认前，顶栏同时显示“执行中：X（与所选 Y 不同）”；后端在 <code>/api/auto/status</code> 返回 <code>recipeId</code> 时前端强校验。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>运行中切换方案：弹出确认“当前正在用「X」检测，切换将先停止检测”，提供“停止并切换 / 取消”。</li>
+      <li>未确认前，顶栏显示“执行中：X”，所选方案 Y 旁标注“未生效”。</li>
+      <li>确认后：连续执行先停止，再切换方案，提示“已切换到 Y，请启动连续执行”。</li>
+      <li>前端界面显示的方案与 <code>/api/auto/status</code> 的 <code>recipeId</code> 始终一致（可在 2 秒轮询中比对并告警）。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-07</span><b>缺少运行/编辑模式、权限分级与配方发布锁定（功能缺失）</b><span class="chip p0">P0</span><span class="chip p2">成本 XL</span><span class="chip p2">三类角色</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>当前单账号 admin，任何登录者都能改参数、删方案、清空记录、改通信；无模式切换；方案保存即生效，无版本号、无发布、无锁定；记录无操作人、无方案版本。</dd>
+    <dt>证据</dt><dd><code>lib/auth.js</code>（单账号、无 role、无改密接口）；<code>modules/recipes.js</code> 无 version/locked；记录字段无 operator。</dd>
+    <dt>影响</dt><dd>误操作无法拦截、事故无法定位责任人、质量追溯缺少“谁用哪一版检的”这一环；对标商用系统属于硬缺口。</dd>
+    <dt>建议</dt><dd>按“模式 + 角色 + 发布”三层设计：① 顶栏 运行/编辑 两态，运行态隐藏算子库、参数编辑、删除/清空、通信配置；② 角色 操作员/调试/管理员，权限在服务端校验（非仅隐藏按钮）；③ 方案保存为草稿，发布生成 vN 并锁定，运行只能选已发布版本，修改需另存新版本；记录写入 <code>recipeVersion</code> 与 <code>operator</code>。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>运行模式下：算子库、参数输入框、删除/清空、通信配置不可操作（服务端对相应接口返回 403，而不只是前端隐藏）。</li>
+      <li>操作员账号仅可见：启动/停止、换型（已发布版本）、判定结果、记录查询；越权调用编辑类接口返回 403 并写审计。</li>
+      <li>方案发布后状态为“已发布 v3（锁定）”，再次保存必须选择“另存为 v4 草稿”；连续执行只能选择已发布版本。</li>
+      <li>每条检测记录包含 <code>operator</code> 与 <code>recipeVersion</code>，记录详情与 CSV 均可见。</li>
+      <li>换型时若所选版本与运行版本不一致，禁止启动并提示差异。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-08</span><b>危险操作无二次确认差异、无审计，确认文案与实际行为不符</b><span class="chip p0">P0</span><span class="chip p2">成本 M</span><span class="chip p2">操作员/管理员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>“清空记录”紧邻三个导出按钮，确认框写“清空记录索引？图像归档文件不会删除”，实际删除全部 <code>data/records/*.jsonl</code>；删除方案确认不含方案名；清空/删除/标定变更均无审计日志。</dd>
+    <dt>证据</dt><dd><code>core.js#clearRecords</code> 删除全部分片文件；<code>app.js:1148</code> 确认文案；<code>app.js:401</code> 删除方案文案。</dd>
+    <dt>影响</dt><dd>一次误点导致追溯链断裂，且无法确认是谁在何时做的；质量体系审核不通过。</dd>
+    <dt>建议</dt><dd>危险操作分级：清空记录需管理员二次认证 + 输入“DELETE”；删除方案需输入方案名，运行中方案禁删；所有删除/标定/通信/发布写审计（时间/账号/角色/IP/对象/前后值）；危险按钮与导出分离并在视觉上降权。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>清空记录：确认框准确写明“将删除全部检测记录（不可恢复），图像文件保留”，并要求输入 <code>DELETE</code>；非管理员不可见该按钮，接口返回 403。</li>
+      <li>删除方案：确认框包含方案名并要求二次确认；正在运行的方案删除时返回 409。</li>
+      <li>审计日志可查询（时间/账号/操作/IP/对象/结果），保留 ≥90 天，可导出 CSV。</li>
+      <li>导出类按钮与“清空记录”在布局上分组，危险按钮使用低饱和样式并与其他按钮间隔 ≥16px。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-09</span><b>未保存改动无提示，切换/刷新即丢失</b><span class="chip p1">P1</span><span class="chip p2">成本 S</span><span class="chip p2">调试</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>修改目标直径 120→999 后，右栏状态仍显示“已加载当前方案”；切换方案再切回，999 已丢失；新建方案后顶栏下拉仍显示旧方案名，右栏名称为“新方案”，两处不一致。</dd>
+    <dt>证据</dt><dd><code>recipeState</code> 仅在保存/新建时更新；<code>recipeSel.onchange</code> 直接覆盖表单。</dd>
+    <dt>影响</dt><dd>调试成果白做；更危险的是“以为改了、其实没保存”，导致误判。</dd>
+    <dt>建议</dt><dd>引入 dirty 标记（任一参数/算子/ROI 变更即置位），状态区显示“● 未保存 N 项”；切方案、刷新、关闭页签时拦截；新建方案后顶栏显示“新方案（未保存）”。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>任一参数修改后 500ms 内，检查器标题旁出现“● 未保存”；保存后变为“已保存 HH:MM:SS”。</li>
+      <li>存在未保存改动时切换方案/关闭页面：弹出“保存并切换 / 放弃修改 / 取消”三选一，取消后保持原状。</li>
+      <li>新建方案后顶栏方案下拉显示“新方案（未保存）”，与右栏名称一致。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-10</span><b>首次配置无向导、无就绪状态</b><span class="chip p1">P1</span><span class="chip p2">成本 L</span><span class="chip p2">调试</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>新机进入后只有一张空白三栏界面：默认相机节点“设备 1”实际不可用、画布全黑、无步骤提示；完成全部配置需 25 次点击、跨 4 个区域、6 次二级菜单，且系统不告诉用户“还差什么”。</dd>
+    <dt>证据</dt><dd>首配实测数据（§4.1）；<code>assets/01-fresh.png</code>、<code>assets/08-config-done.png</code>。</dd>
+    <dt>影响</dt><dd>新线部署依赖原厂工程师口口相传；漏配标定或通信后仍能出结果，问题在量产时才暴露。</dd>
+    <dt>建议</dt><dd>增加“产线配置向导”5 步（图像源→方案与算子→标定→首件验证→通信），每步给完成判定与“下一步”；顶栏增加“就绪/未就绪”芯片，点击展开缺失项清单（相机、标定、首件、PLC、磁盘）；默认相机节点不再伪造“设备 1”。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>新数据目录首次登录自动进入向导；5 步均可跳过，已完成的步骤显示 ✓ 与摘要值。</li>
+      <li>顶栏“就绪”芯片显示状态；点击后列出缺失项并可跳转到对应控件（≤1 次点击）。</li>
+      <li>未完成“标定”时，判定区显示“未标定（仅 px）”，不允许选择 mm 判定。</li>
+      <li>完整首配路径（含相机、方案、标定、首件、通信）点击次数 ≤15（不含参数输入）。</li>
+      <li>默认工作台不再出现不可用的“设备 1”相机节点。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-11</span><b>两点标定不能在画面上取点</b><span class="chip p1">P1</span><span class="chip p2">成本 M</span><span class="chip p2">调试</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>标定区只有“像素距离 / 实际距离”两个数字输入；像素距离需要用户自己从别处量取。标定后自动切 mm 并换算目标值，但没有确认步骤，也没有显示“标定档案 id/分辨率/有效期”。</dd>
+    <dt>证据</dt><dd><code>index.html</code> 两点标定区仅两个 number 输入；实测 320px/120mm → 0.375mm/px，目标直径被换算为 45。</dd>
+    <dt>影响</dt><dd>标定极易输错且不可核对；对标基恩士“画面点两点”的行业惯例差距明显。</dd>
+    <dt>建议</dt><dd>提供画面取点：点 A、点 B 自动得像素距离并画线；确认后计算并预览换算前后的目标值与公差，需点击“应用”才写入方案；标定卡显示档案号、分辨率、创建时间、操作人。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>点击“画面取点”后可在主画面依次点两点，自动填充像素距离并显示连线与两端标记；Esc 可取消。</li>
+      <li>计算后弹出对比“目标直径 120px → 45mm、公差 15px → 5.625mm”，需点“应用”才写入方案。</li>
+      <li>标定卡显示档案 id、绑定分辨率、创建时间、操作人；分辨率变化时判定区显示“标定失配，输出 px”。</li>
+      <li>同一图重复标定两次，结果一致（±0.1%）。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-12</span><b>追溯查询维度不足、无分页、无方案筛选</b><span class="chip p1">P1</span><span class="chip p2">成本 M</span><span class="chip p2">管理员/质量</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>筛选只有 结果/来源/关键词；无时间范围、无方案；固定 <code>limit=100</code> 无分页；后端已支持 <code>from/to/offset</code> 但前端未接。</dd>
+    <dt>证据</dt><dd><code>/api/records?limit=100&amp;offset=100</code> 可返回 10 月 23 日记录，界面无入口。</dd>
+    <dt>影响</dt><dd>按班次/批次/方案追查无法完成；只能导全量 CSV 再用 Excel 筛，效率低且易错。</dd>
+    <dt>建议</dt><dd>筛选器补 时间范围（今日/本班/自定义）、方案（含版本）、结果、来源、关键词；列表分页或虚拟滚动；筛选条件写入 URL 便于分享与复现。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>可按“时间范围 + 方案 + 结果 + 来源 + 关键词”组合查询，条件反映在 URL 上，刷新/分享后结果一致。</li>
+      <li>记录列表可分页浏览全部历史（显示“共 N 条，当前 1–50”），翻页 ≤300ms（2000 条内存窗口内）。</li>
+      <li>选择某方案后，列表与统计卡片同步按该方案过滤，两处数字一致。</li>
+      <li>空结果时给出“无匹配记录，试试放宽时间范围”的引导。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-13</span><b>导出不含当前筛选条件</b><span class="chip p1">P1</span><span class="chip p2">成本 S</span><span class="chip p2">管理员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>界面筛出 92 条 NG，点“导出 CSV”得到 258 行全量数据；文件名固定 <code>inspection-records.csv</code>，不含方案/时间信息。</dd>
+    <dt>证据</dt><dd><code>app.js</code> 中 <code>btnExport</code> 直接跳 <code>/api/records.csv</code>，未拼查询参数。</dd>
+    <dt>影响</dt><dd>交付给质量/客户的数据与屏幕上看到的不一致，属于合规风险。</dd>
+    <dt>建议</dt><dd>默认“导出当前筛选”，文件名含方案、时间范围与条数；另设“全量导出（管理员）”并标注数据量。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>设置筛选条件后导出，CSV 行数与界面“显示 N 条”一致（±0）。</li>
+      <li>文件名形如 <code>记录_方案A_20261201-20261216_92条.csv</code>；表头含 recipeId、recipeVersion、operator、frameHash。</li>
+      <li>“全量导出”仅管理员可见，导出前提示条数与预计文件大小。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-14</span><b>统计口径混乱：包含仿真/上传，且总数与 24h 数矛盾</b><span class="chip p1">P1</span><span class="chip p2">成本 M</span><span class="chip p2">管理员/操作员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>顶栏“24h 良率”统计全部来源（含仿真、上传、旧测试数据）；统计页按方案统计，但 <code>last24h</code> 不受 <code>recipeId</code> 过滤。实测 <code>/api/stats?recipeId=default</code> 返回 <code>total=9, last24h=13</code>。现有 259 条记录中 243 条为旧格式无来源字段，4 条 sim、11 条 camera-mock、1 条 upload。</dd>
+    <dt>证据</dt><dd>接口返回与 <code>recordStats</code> 实现（<code>last24h</code> 直接遍历全部记录）。</dd>
+    <dt>影响</dt><dd>良率不可信，无法向客户/质量部门报数；仿真调试会把良率拉低。</dd>
+    <dt>建议</dt><dd>统一口径：统计卡片标注“方案 / 来源 / 时间窗”；默认排除 <code>sim</code> 与 <code>upload</code>，提供“包含调试数据”开关并显式标注；<code>last24h</code> 与 total 使用同一过滤条件。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>顶栏与统计页对同一筛选条件给出一致的 total/ok/ng/yield，且 <code>last24h ≤ total</code>。</li>
+      <li>默认统计排除仿真与上传；开启“包含调试与仿真数据”时页面出现黄色标识。</li>
+      <li>统计卡片标注当前口径（方案名 + 来源 + 时间窗），截图可作为报表附件。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-15</span><b>错误提示分散、英文原文、无事件/报警中心</b><span class="chip p1">P1</span><span class="chip p2">成本 M</span><span class="chip p2">操作员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>错误分散在 <code>camMsg/autoMsg/plcMsg/calMsg/recipeMsg</code> 与 3.4 秒 toast；PLC 连接失败直接显示 <code>connect ECONNREFUSED 127.0.0.1:1502</code>；掉线提示只在控制条小字；无历史、无确认闭环。</dd>
+    <dt>证据</dt><dd><code>assets/04-plc.png</code>；多处 <code>msg()</code> 调用。</dd>
+    <dt>影响</dt><dd>操作员错过提示或看不懂；交接班无法复盘“上一班发生了什么”。</dd>
+    <dt>建议</dt><dd>新增右侧“事件/报警”抽屉（时间、级别、来源、中文描述、建议动作、操作人），保留最近 500 条可导出；阻断级错误常驻直到确认；错误码统一为“中文描述 + 建议动作 + 原始码（可展开）”。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>顶栏新增“事件”入口并显示未确认数量；抽屉按级别过滤，可导出最近 500 条。</li>
+      <li>PLC 连接失败显示“无法连接 127.0.0.1:502：目标不可达。请检查网线、站号与端口，或确认 PLC 已上电”，原始错误在“详情”中展开。</li>
+      <li>阻断级错误（相机离线、PLC 未输出、写库失败）在确认前持续可见，不随 toast 消失。</li>
+      <li>连续执行启动/暂停/停止/异常各生成一条事件，可在抽屉中按时间回放。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-16</span><b>相机在线时上传图片被实时流覆盖，状态自相矛盾</b><span class="chip p1">P1</span><span class="chip p2">成本 S</span><span class="chip p2">调试/操作员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>连接相机后上传图片：画面实际播放实时流（<code>canvas.src=/api/camera/stream</code>），角标显示“相机实时画面”，但标题栏显示“帧 #12 · 上传图片”。操作员无法判断将被检测的是哪一张。</dd>
+    <dt>证据</dt><dd>实测 <code>badge=相机实时画面</code> 与 <code>meta=帧 #12 · 上传图片</code> 同时出现；<code>canvas.src</code> 为 stream。</dd>
+    <dt>影响</dt><dd>复检错误图片；误以为在看实时画面而实际检测的是上传图（或反之）。</dd>
+    <dt>建议</dt><dd>上传后进入明确的“离线复检”态：停流、画面角标“上传图片（非实时）”、提供“返回实时画面”；实时流不得自动覆盖离线帧。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>上传后画面保持上传图，角标显示“上传图片 · 帧 #N（非实时）”，并出现“返回实时画面”按钮。</li>
+      <li>在离线复检态，3 秒轮询与相机事件均不会自动切回实时流。</li>
+      <li>角标、标题栏帧信息、检测输入帧三者一致（可在测试中断言 <code>currentFrameId</code> 与画面来源）。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-17</span><b>账号与口令管理缺失</b><span class="chip p1">P1</span><span class="chip p2">成本 M</span><span class="chip p2">管理员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>仅一个 admin 账号，无角色；登录页提示“登录后请及时修改并删除该文件”，但系统<b>没有改密入口</b>（无页面、无接口），<code>auth.json</code> 存在时 <code>VF_ADMIN_PASSWORD</code> 也不再生效；首次口令明文写在 <code>data/auth.txt</code>。</dd>
+    <dt>证据</dt><dd><code>lib/auth.js</code> 仅登录路由；全站无修改口令逻辑。</dd>
+    <dt>影响</dt><dd>口令长期无法轮换；多人共用账号，责任无法落实。</dd>
+    <dt>建议</dt><dd>提供改密页（旧口令 + 新口令 + 强度校验）、账号管理（增删/角色/禁用）、首次登录强制改密，并在生成 <code>auth.txt</code> 后提供“我已保存，删除文件”按钮。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>管理员可新增/禁用账号并分配角色；账号列表显示最近登录时间与 IP。</li>
+      <li>每个账号可自助改密，旧口令校验失败 5 次锁定 60s；改密后其他会话失效。</li>
+      <li>首次使用自动生成口令登录后，强制跳转改密页，未改密不能进入工作台。</li>
+      <li>删除 <code>auth.txt</code> 的操作可在界面一键完成，并给出确认。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-18</span><b>仿真/调试入口与生产同界面，数据混入统计</b><span class="chip p1">P1</span><span class="chip p2">成本 S</span><span class="chip p2">操作员/调试</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>“仿真测试”与“检测记录/历史照片/统计趋势”并列在同一底部面板，操作员可直接启动连续仿真；仿真帧经连续执行落库后进入统计与良率。</dd>
+    <dt>证据</dt><dd>现有记录中含 4 条 <code>sim</code> 来源；统计接口无来源维度。</dd>
+    <dt>影响</dt><dd>误开仿真导致假记录、假良率，甚至触发 PLC 输出。</dd>
+    <dt>建议</dt><dd>仿真/调试功能收入“调试模式”，与生产页签分离；开启时页面顶部常驻黄条“仿真模式：数据不计入生产统计”；仿真产生的记录默认不写生产分片。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>操作员角色看不到“仿真测试”入口；调试模式下入口可见且页面顶部有黄条提示。</li>
+      <li>仿真记录标记 <code>source=sim</code> 并在列表中显示“仿真”标签，默认从统计中排除。</li>
+      <li>仿真模式下 PLC 输出默认关闭，开启需二次确认。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-19</span><b>同一动作双入口、命名不一致，增加认知负担</b><span class="chip p2">P2</span><span class="chip p2">成本 S</span><span class="chip p2">全体</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>12 个动作各有 2 个入口（保存/新建/删除方案、扫描/连接/断开、上传、拍照并检测、检测当前图、连续执行、停止、导出、记录页签）；“检测”既是菜单名又是动作名；“拍照并检测”为蓝色主按钮，“检测当前图”为次级按钮，含义差异不直观。</dd>
+    <dt>影响</dt><dd>新用户不知该点哪个；老用户形成“猜入口”的习惯，培训成本高。</dd>
+    <dt>建议</dt><dd>按角色与模式收敛入口：日常检测只保留 3 个主操作（拍照并检测 / 连续执行 / 停止）；菜单只保留低频配置项；按钮文案区分“拍新图检测”与“检测当前帧”。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>运行模式下主操作区按钮 ≤4 个，且“拍新图检测”“检测当前帧”文案不再混淆（可用副标题标注差异）。</li>
+      <li>同一动作在界面上仅保留一个主入口，菜单中的重复项移除或标注“（同主界面）”。</li>
+      <li>可用性测试：3 名新用户在不培训情况下完成“换型并启动”，成功率 ≥2/3。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-20</span><b>相机配置可重复添加，连接状态与计数错乱</b><span class="chip p2">P2</span><span class="chip p2">成本 S</span><span class="chip p2">调试</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>同一设备号可重复添加，两条配置同时显示“已连接 · 设备 mock”；左栏计数显示“0 步 · 0 相机”而画布上有 3 个相机节点。</dd>
+    <dt>证据</dt><dd><code>assets/02-1366.png</code> 中三个相机节点与“0 步 · 0 相机”。</dd>
+    <dt>影响</dt><dd>相机状态不可信，排查时误导。</dd>
+    <dt>建议</dt><dd>设备号唯一校验；同一设备仅一条“当前连接”；节点数与计数徽标由同一数据源计算。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>添加重复设备号时提示“该设备已添加”，不生成第二条配置。</li>
+      <li>任意时刻最多一条相机配置显示“已连接”，其余显示“未连接/被占用”。</li>
+      <li>左栏“N 步 · M 相机”与画布节点数始终一致（刷新、增删后断言）。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="id">A-21</span><b>运行中间隔可改但无效；顶栏状态芯片不可点击</b><span class="chip p2">P2</span><span class="chip p2">成本 S</span><span class="chip p2">操作员</span></div>
+  <div class="kv">
+    <dt>现象</dt><dd>连续执行中修改“间隔 ms”不会生效（后端只在启动时读取），界面无提示；顶栏“相机/连续执行/良率”三个芯片是 <code>span</code>，点击无响应。</dd>
+    <dt>影响</dt><dd>操作员以为调快了节拍，实际未变；状态异常时无法从芯片直接跳转排查。</dd>
+    <dt>建议</dt><dd>运行中禁用间隔输入或提示“下次启动生效”，并在状态区显示实际生效值；芯片可点击，跳转到对应面板或状态详情。</dd>
+  </div>
+  <div class="crit"><b>验收标准</b>
+    <ul>
+      <li>运行中修改间隔：输入框旁提示“将在下次启动生效”，状态区显示当前实际间隔。</li>
+      <li>点击“相机/连续执行/PLC/良率”芯片：分别打开相机面板、执行状态详情、通信状态、统计页。</li>
+    </ul>
+  </div>
+</div>
+
+</div><!-- /cards -->
+
+<!-- ============ 6 ============ -->
+<h2 id="keyence">6. 对标基恩士：哪些必须遵循，哪些可以差异化</h2>
+<table>
+  <thead><tr><th>交互惯例</th><th>基恩士/主流商用做法</th><th>本系统现状</th><th>建议</th></tr></thead>
+  <tbody>
+    <tr><td>运行/编辑模式</td><td>物理或软件模式切换，运行态禁止改参数</td><td>无</td><td><b>必须遵循</b>（A-07）</td></tr>
+    <tr><td>角色与账号</td><td>作业者/管理者分级 + 密码</td><td>单 admin</td><td><b>必须遵循</b>（A-07/A-17）</td></tr>
+    <tr><td>配方（程序）管理</td><td>编号 + 版本 + 锁定 + 切换确认</td><td>无版本、保存即生效</td><td><b>必须遵循</b>（A-07）</td></tr>
+    <tr><td>换型检查</td><td>切换后首件确认、计数复位</td><td>无</td><td><b>必须遵循</b>（A-06/A-10）</td></tr>
+    <tr><td>NG 处置</td><td>大判定灯 + 蜂鸣 + 外部输出 + NG 图像保持</td><td>仅界面变红，无蜂鸣/无外部状态可见</td><td><b>必须遵循</b>（A-02/A-05）</td></tr>
+    <tr><td>标定</td><td>画面点两点/多点，自动算比例</td><td>手填像素距离</td><td><b>必须遵循</b>（A-11）</td></tr>
+    <tr><td>通信</td><td>地址映射可视化、在线状态常驻、写入测试</td><td>仅 5 字段，无状态</td><td><b>必须遵循</b>（A-05）</td></tr>
+    <tr><td>追溯</td><td>按时间/程序/结果检索，NG 图留存，报表导出</td><td>维度不足、无分页、导出脱钩</td><td><b>必须遵循</b>（A-12/A-13）</td></tr>
+    <tr><td>参数修改方式</td><td>日系设备常见“修改→确定→写入”两段式，防止误触</td><td>输入即生效，依赖“保存方案”</td><td>建议遵循：编辑态与生效态分离（A-09）</td></tr>
+    <tr><td>流程编排</td><td>多为固定流程/向导式，灵活性有限</td><td>三栏画布 + 拖拽算子 + 分支</td><td><b>可以差异化</b>：这是本产品的优势，但需配“默认流程 + 校验”，避免空流程也能跑</td></tr>
+    <tr><td>部署形态</td><td>专用控制器 + 触摸屏</td><td>浏览器 + 局域网，无安装</td><td><b>可以差异化</b>：需补触摸友好尺寸（按钮 ≥44px）与离线自恢复</td></tr>
+    <tr><td>语言与文案</td><td>多语言、术语固定</td><td>中文，但混入英文错误与“设备编号”等黑话</td><td><b>不应差异化</b>：统一中文术语表（相机/工位/方案/标定/判定/输出）</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>一句话：</b>流程画布、浏览器部署、中文界面可以差异化；<b>模式、权限、版本锁定、报警、标定取点、追溯检索</b>这六项属于行业肌肉记忆，偏离会被现场直接判定为“不好用/不敢用”。
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="roadmap">7. 改进路线图：按影响面 × 实现成本排序</h2>
+<p>排序原则：先解决“会出错且查不出”的问题（正确性），再解决“每天都要多做几步”的问题（效率），最后做体验打磨。</p>
+
+<h3>第一批：投产阻断项（成本低、必须做）</h3>
+<table>
+  <thead><tr><th>顺序</th><th>编号</th><th>改进项</th><th>影响面</th><th>成本</th><th>涉及层</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td>A-01</td><td>连续执行启动预检 + 等待图像状态</td><td>高（正确性）</td><td>S</td><td>前端 + auto</td></tr>
+    <tr><td class="num">2</td><td>A-02</td><td>掉线暂停 + 红色告警 + 事件</td><td>高</td><td>M</td><td>前端 + auto/acquire</td></tr>
+    <tr><td class="num">3</td><td>A-03</td><td>记录区布局与列精简、分辨率适配</td><td>高</td><td>S</td><td>前端 CSS/布局</td></tr>
+    <tr><td class="num">4</td><td>A-04</td><td>记录详情只读 + 显式复检</td><td>高（数据可信）</td><td>M</td><td>前端 + vision</td></tr>
+    <tr><td class="num">5</td><td>A-06</td><td>运行中切方案拦截与状态一致</td><td>高</td><td>S</td><td>前端 + auto</td></tr>
+    <tr><td class="num">6</td><td>A-09</td><td>未保存提示与切换拦截</td><td>中高</td><td>S</td><td>前端</td></tr>
+    <tr><td class="num">7</td><td>A-13</td><td>导出携带筛选</td><td>中</td><td>S</td><td>前端 + records</td></tr>
+    <tr><td class="num">8</td><td>A-08</td><td>危险操作确认/审计（先做确认与文案，审计随 A-07）</td><td>高</td><td>M</td><td>前端 + core</td></tr>
+    <tr><td class="num">9</td><td>A-05</td><td>PLC 状态芯片 + 未输出标记（映射页随后）</td><td>高</td><td>M</td><td>前端 + plc</td></tr>
+    <tr><td class="num">10</td><td>A-16</td><td>离线复检态，杜绝流覆盖</td><td>中</td><td>S</td><td>前端</td></tr>
+  </tbody>
+</table>
+
+<h3>第二批：效率与可维护性</h3>
+<table>
+  <thead><tr><th>顺序</th><th>编号</th><th>改进项</th><th>影响面</th><th>成本</th></tr></thead>
+  <tbody>
+    <tr><td class="num">11</td><td>A-12</td><td>追溯筛选（时间/方案）+ 分页</td><td>高</td><td>M</td></tr>
+    <tr><td class="num">12</td><td>A-14</td><td>统计口径统一与来源开关</td><td>高</td><td>M</td></tr>
+    <tr><td class="num">13</td><td>A-15</td><td>事件/报警中心 + 中文错误映射</td><td>高</td><td>M</td></tr>
+    <tr><td class="num">14</td><td>A-11</td><td>标定画面取点</td><td>中高</td><td>M</td></tr>
+    <tr><td class="num">15</td><td>A-05</td><td>通信页补齐映射/超时/重连/测试写入</td><td>高</td><td>M</td></tr>
+    <tr><td class="num">16</td><td>A-10</td><td>配置向导 + 就绪芯片</td><td>高</td><td>L</td></tr>
+    <tr><td class="num">17</td><td>A-18</td><td>仿真/调试与生产隔离</td><td>中</td><td>S</td></tr>
+  </tbody>
+</table>
+
+<h3>第三批：架构级（与“模式/权限/发布”一起做）</h3>
+<table>
+  <thead><tr><th>顺序</th><th>编号</th><th>改进项</th><th>影响面</th><th>成本</th></tr></thead>
+  <tbody>
+    <tr><td class="num">18</td><td>A-07</td><td>运行/编辑模式、角色权限、方案发布与版本锁定</td><td>极高</td><td>XL</td></tr>
+    <tr><td class="num">19</td><td>A-08</td><td>审计日志（依赖角色身份）</td><td>高</td><td>M</td></tr>
+    <tr><td class="num">20</td><td>A-17</td><td>账号管理、改密、首次强制改密</td><td>高</td><td>M</td></tr>
+    <tr><td class="num">21</td><td>A-19/20/21</td><td>入口收敛、相机唯一性、状态芯片可点击</td><td>中</td><td>S</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 8 ============ -->
+<h2 id="metrics">8. 目标指标与验证方法</h2>
+<table>
+  <thead><tr><th>指标</th><th>现状</th><th>目标</th><th>验证方法</th></tr></thead>
+  <tbody>
+    <tr><td>首次配置点击次数</td><td class="num">25</td><td class="num">≤15（不含参数输入）</td><td>自动化脚本统计 click 事件，从登录到首件判定</td></tr>
+    <tr><td>首配到首件时间</td><td class="num">18.4s（虚拟相机）</td><td class="num">≤10 分钟（真实相机，含扫描）</td><td>现场计时，含一次扫描与一次首件确认</td></tr>
+    <tr><td>1366×768 记录可视行</td><td class="num">0</td><td class="num">≥8</td><td>Playwright 读取滚动容器高度 / 行高</td></tr>
+    <tr><td>掉线到可感知告警</td><td class="num">&gt;12s 无变化</td><td class="num">≤2s</td><td>断开相机后计时，检查红色告警条与事件条目</td></tr>
+    <tr><td>无图像启动连续执行</td><td class="num">显示“运行中”</td><td class="num">拒绝启动并定位缺失项</td><td>接口断言 409 + UI 断言按钮置灰与提示文案</td></tr>
+    <tr><td>NG 原因可见层级</td><td class="num">需 2 处以上查看</td><td class="num">1 屏内（结果+原因+建议）</td><td>截图评审：不点击即可看到原因与建议</td></tr>
+    <tr><td>追溯查询维度</td><td class="num">2</td><td class="num">≥5（时间/方案/版本/结果/来源）</td><td>用例覆盖组合查询与导出条数一致性</td></tr>
+    <tr><td>导出与界面一致性</td><td class="num">不一致</td><td class="num">行数完全一致</td><td>筛选后导出，比对 CSV 行数与“显示 N 条”</td></tr>
+    <tr><td>危险操作可追溯率</td><td class="num">0%</td><td class="num">100% 写审计</td><td>执行清空/删除/标定/发布后检查审计表</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 9 ============ -->
+<h2 id="appendix">9. 附录</h2>
+
+<h3>9.1 复现环境</h3>
+<pre><code>git clone https://github.com/eulerix/cam  # 仅含 5 字节 README，无源码
+# 实际使用沙箱合并构建：vision-forge-final-merged.zip (v1.1.0, 2026-12-16 20:24)
+
+cd vision-forge
+npm install
+python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+PORT=3000 VF_ADMIN_USER=admin VF_ADMIN_PASSWORD=cam-admin-2026 \
+VF_ENABLE_MOCK_CAMERA=1 VF_PYTHON="$(pwd)/.venv/bin/python" node index.js
+
+# 全新首次配置体验：追加 VF_DATA_DIR=/tmp/vf-fresh</code></pre>
+
+<h3>9.2 关键取证点</h3>
+<table>
+  <thead><tr><th>结论</th><th>取证方式</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>无相机可“启动”</td><td><code>POST /api/auto/start</code> → <code>GET /api/auto/status</code></td><td><code>running=true, waiting=true, count=0, errors=0</code></td></tr>
+    <tr><td>掉线不停机</td><td>运行中断开相机，连续轮询 12s</td><td><code>running=true</code> 恒定，<code>errors=1</code></td></tr>
+    <tr><td>运行中切方案不生效</td><td>UI 切换后读 <code>/api/auto/status</code></td><td><code>recipeId=default</code>，UI 显示“测试配方A”</td></tr>
+    <tr><td>历史帧重复落库</td><td>点记录 #17 → 检测当前图</td><td>记录总数 258→259，<code>frameId=17</code> 重复</td></tr>
+    <tr><td>导出忽略筛选</td><td>筛 NG 92 条 → 导出 CSV</td><td>CSV 258 行</td></tr>
+    <tr><td>统计口径矛盾</td><td><code>GET /api/stats?recipeId=default</code></td><td><code>total=9, last24h=13</code></td></tr>
+    <tr><td>PLC 静默不输出</td><td><code>/api/plc/status</code> 未连接时执行检测</td><td>记录 <code>plcError=null</code>，无警告</td></tr>
+    <tr><td>记录区可视行</td><td>读取滚动容器与行高</td><td>1366：57/32/34 → 0 行；1440：2 行；1024：0 行</td></tr>
+  </tbody>
+</table>
+
+<h3>9.3 截图索引</h3>
+<ul class="small">
+  <li><code>assets/01-fresh.png</code> 全新数据目录首次进入（红色“环境不可用”、默认相机、空白画布）</li>
+  <li><code>assets/02-1366.png</code> 1366×768 工作台（记录区 0 行）</li>
+  <li><code>assets/03-1024.png</code> 1024×768 工作台（顶栏菜单横向滚动、“通信”不可见）</li>
+  <li><code>assets/04-plc.png</code> PLC 通信弹窗（仅 5 字段 + 英文错误）</li>
+  <li><code>assets/05-detail.png</code> 记录详情弹窗</li>
+  <li><code>assets/06-offline.png</code> 相机掉线后仍显示“连续执行中”</li>
+  <li><code>assets/07-nocam.png</code> 无相机启动连续执行的界面状态</li>
+  <li><code>assets/08-config-done.png</code> 首次配置完成后的界面</li>
+</ul>
+
+<footer>
+  vision-forge 操作习惯评估 · 基于 v1.1.0 合并构建实测 · 2026-12-16 · 评估范围：首次配置、换型、日常检测、异常处理、追溯查询；不包含算法精度与硬件触发验收。
+</footer>
+</div>
+</body>
+</html>

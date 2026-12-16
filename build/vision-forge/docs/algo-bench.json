@@ -1,0 +1,459 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-16T10:00:15.925Z",
+    "node": "v22.23.4",
+    "python": "python",
+    "platform": "linux-x64",
+    "reps": 7,
+    "note": "基线通过桩内核直接执行 modules/vision.js 与 modules/onnx.js 的真实脚本；优化侧执行 modules/algo。"
+  },
+  "pipeline": {
+    "640x480": {
+      "size": "640x480",
+      "pixels": 307200,
+      "baseline": {
+        "totalMs": 25.33,
+        "firstMs": 62.04,
+        "opsMs": 0.32,
+        "opTimings": [
+          {
+            "id": "gaussian",
+            "ms": 0.12
+          },
+          {
+            "id": "threshold",
+            "ms": 0.03
+          },
+          {
+            "id": "open",
+            "ms": 0.17
+          }
+        ],
+        "parts": 3,
+        "decision": "OK",
+        "maskIoU": 0.9768,
+        "segmentationMs": 4.87
+      },
+      "algo": {
+        "totalMs": 10.16,
+        "firstMs": 15.43,
+        "stageMs": {
+          "analyze": 6.48,
+          "decode": 0,
+          "preprocess": 0.25,
+          "threshold": 0.02,
+          "morphology": 0.15,
+          "detect": 0.17,
+          "total": 7.12
+        },
+        "imageCacheHit": true,
+        "parts": 3,
+        "decision": "OK",
+        "threshold": 147,
+        "thresholdMethod": "otsu",
+        "roi": {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 480,
+          "full": true
+        },
+        "maskIoU": 0.9996
+      },
+      "algoRoi": {
+        "totalMs": 10.77,
+        "firstMs": 10.77,
+        "stageMs": {
+          "analyze": 4.94,
+          "decode": 0,
+          "preprocess": 0.24,
+          "threshold": 0.02,
+          "morphology": 0.1,
+          "detect": 0.15,
+          "total": 5.49
+        },
+        "imageCacheHit": true,
+        "parts": 3,
+        "decision": "OK",
+        "threshold": 147,
+        "thresholdMethod": "otsu",
+        "roi": {
+          "x": 105,
+          "y": 86,
+          "width": 386,
+          "height": 324,
+          "full": false
+        },
+        "maskIoU": 0.9996
+      },
+      "speedup": 2.49
+    },
+    "1280x720": {
+      "size": "1280x720",
+      "pixels": 921600,
+      "baseline": {
+        "totalMs": 33.86,
+        "firstMs": 50.68,
+        "opsMs": 0.92,
+        "opTimings": [
+          {
+            "id": "gaussian",
+            "ms": 0.4
+          },
+          {
+            "id": "threshold",
+            "ms": 0.06
+          },
+          {
+            "id": "open",
+            "ms": 0.46
+          }
+        ],
+        "parts": 3,
+        "decision": "OK",
+        "maskIoU": 0.9771,
+        "segmentationMs": 10.83
+      },
+      "algo": {
+        "totalMs": 20.96,
+        "firstMs": 22.28,
+        "stageMs": {
+          "analyze": 13.16,
+          "decode": 0,
+          "preprocess": 0.76,
+          "threshold": 0.05,
+          "morphology": 0.47,
+          "detect": 0.38,
+          "total": 14.93
+        },
+        "imageCacheHit": true,
+        "parts": 3,
+        "decision": "OK",
+        "threshold": 147,
+        "thresholdMethod": "otsu",
+        "roi": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "full": true
+        },
+        "maskIoU": 0.9996
+      },
+      "algoRoi": {
+        "totalMs": 20.46,
+        "firstMs": 20.2,
+        "stageMs": {
+          "analyze": 12.92,
+          "decode": 0,
+          "preprocess": 0.31,
+          "threshold": 0.03,
+          "morphology": 0.18,
+          "detect": 0.22,
+          "total": 13.72
+        },
+        "imageCacheHit": true,
+        "parts": 3,
+        "decision": "OK",
+        "threshold": 147,
+        "thresholdMethod": "otsu",
+        "roi": {
+          "x": 278,
+          "y": 161,
+          "width": 642,
+          "height": 423,
+          "full": false
+        },
+        "maskIoU": 0.9996
+      },
+      "speedup": 1.62
+    },
+    "1920x1080": {
+      "size": "1920x1080",
+      "pixels": 2073600,
+      "baseline": {
+        "totalMs": 55.31,
+        "firstMs": 56.41,
+        "opsMs": 1.7,
+        "opTimings": [
+          {
+            "id": "gaussian",
+            "ms": 0.77
+          },
+          {
+            "id": "threshold",
+            "ms": 0.11
+          },
+          {
+            "id": "open",
+            "ms": 0.82
+          }
+        ],
+        "parts": 3,
+        "decision": "OK",
+        "maskIoU": 0.977,
+        "segmentationMs": 31.94
+      },
+      "algo": {
+        "totalMs": 38.41,
+        "firstMs": 33.68,
+        "stageMs": {
+          "analyze": 26.27,
+          "decode": 0.01,
+          "preprocess": 1.46,
+          "threshold": 0.14,
+          "morphology": 1.32,
+          "detect": 0.96,
+          "total": 30.41
+        },
+        "imageCacheHit": true,
+        "parts": 3,
+        "decision": "OK",
+        "threshold": 148,
+        "thresholdMethod": "otsu",
+        "roi": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "full": true
+        },
+        "maskIoU": 0.9996
+      },
+      "algoRoi": {
+        "totalMs": 33.17,
+        "firstMs": 33.17,
+        "stageMs": {
+          "analyze": 25.9,
+          "decode": 0,
+          "preprocess": 1.46,
+          "threshold": 0.3,
+          "morphology": 0.36,
+          "detect": 0.28,
+          "total": 28.42
+        },
+        "imageCacheHit": true,
+        "parts": 3,
+        "decision": "OK",
+        "threshold": 148,
+        "thresholdMethod": "otsu",
+        "roi": {
+          "x": 451,
+          "y": 272,
+          "width": 898,
+          "height": 571,
+          "full": false
+        },
+        "maskIoU": 0.9996
+      },
+      "speedup": 1.44
+    }
+  },
+  "template": {
+    "opencv": {
+      "fullFrame": {
+        "ms": 15.1,
+        "score": 0.9993,
+        "loc": [
+          742,
+          361
+        ],
+        "errorPx": 0
+      },
+      "roi": {
+        "ms": 0.42,
+        "score": 0.9993,
+        "loc": [
+          742,
+          361
+        ],
+        "errorPx": 0,
+        "rect": [
+          694,
+          313,
+          144,
+          144
+        ]
+      },
+      "speedup": 35.95
+    },
+    "js": {
+      "truth": {
+        "x": 137,
+        "y": 91,
+        "width": 32,
+        "height": 32
+      },
+      "naive": {
+        "ms": 136.88,
+        "evaluations": 60401,
+        "errorPx": 0,
+        "score": 1
+      },
+      "pyramid": {
+        "ms": 13.68,
+        "evaluations": 1214,
+        "errorPx": 0,
+        "score": 1
+      },
+      "speedup": 10
+    }
+  },
+  "onnx": {
+    "640x480": {
+      "baseline": {
+        "threads": 0,
+        "firstMs": 125.73,
+        "totalMs": 94.33,
+        "count": 0,
+        "classes": [],
+        "stageMs": 36.7
+      },
+      "optimized": {
+        "threads": 4,
+        "firstMs": 140.48,
+        "totalMs": 60.39,
+        "count": 0,
+        "classes": [],
+        "stageMs": {
+          "decode": 1.56,
+          "session": 0.03,
+          "preprocess": 2.45,
+          "infer": 66.97,
+          "postprocess": 2.16,
+          "total": 73.22
+        },
+        "warmupMs": 40.49,
+        "sessionCreated": true
+      },
+      "roi": {
+        "totalMs": 66.44,
+        "rect": {
+          "x": 97,
+          "y": 78,
+          "width": 402,
+          "height": 340,
+          "full": false
+        },
+        "pixels": 136680,
+        "ratio": 0.445,
+        "count": 0,
+        "stageMs": {
+          "decode": 1.42,
+          "session": 0.03,
+          "preprocess": 2.44,
+          "infer": 42.52,
+          "postprocess": 18.56,
+          "total": 65.71
+        },
+        "speedup": 0.91
+      },
+      "speedup": 1.56,
+      "parity": {
+        "baselineCount": 0,
+        "optimizedCount": 0,
+        "sameClasses": true
+      }
+    },
+    "1280x720": {
+      "baseline": {
+        "threads": 0,
+        "firstMs": 130.55,
+        "totalMs": 100.2,
+        "count": 3,
+        "classes": [
+          "frisbee"
+        ],
+        "stageMs": 42.2
+      },
+      "optimized": {
+        "threads": 4,
+        "firstMs": 57.86,
+        "totalMs": 55.53,
+        "count": 3,
+        "classes": [
+          "frisbee"
+        ],
+        "stageMs": {
+          "decode": 3.83,
+          "session": 0.03,
+          "preprocess": 2.52,
+          "infer": 39.96,
+          "postprocess": 1.7,
+          "total": 48.1
+        },
+        "warmupMs": null,
+        "sessionCreated": false
+      },
+      "roi": {
+        "totalMs": 67.25,
+        "rect": {
+          "x": 270,
+          "y": 153,
+          "width": 658,
+          "height": 439,
+          "full": false
+        },
+        "pixels": 288862,
+        "ratio": 0.313,
+        "count": 0,
+        "stageMs": {
+          "decode": 3.93,
+          "session": 0.03,
+          "preprocess": 21.57,
+          "infer": 42.49,
+          "postprocess": 1.54,
+          "total": 69.63
+        },
+        "speedup": 0.83
+      },
+      "speedup": 1.8,
+      "parity": {
+        "baselineCount": 3,
+        "optimizedCount": 3,
+        "sameClasses": true
+      }
+    }
+  },
+  "barcode": {
+    "trials": 500,
+    "attempts": 3,
+    "truth": "4006381333931",
+    "substitution": {
+      "baseline": {
+        "recoveryRate": 0,
+        "wrongRate": 0,
+        "rejectRate": 1
+      },
+      "naiveRepair": {
+        "recoveryRate": 0.052,
+        "wrongRate": 0.948,
+        "rejectRate": 0
+      },
+      "consensus": {
+        "recoveryRate": 0.994,
+        "wrongRate": 0,
+        "rejectRate": 0.006
+      }
+    },
+    "transposition": {
+      "baseline": {
+        "recoveryRate": 0,
+        "wrongRate": 0.098,
+        "rejectRate": 0.902
+      },
+      "naiveRepair": {
+        "recoveryRate": 0.112,
+        "wrongRate": 0.888,
+        "rejectRate": 0
+      },
+      "consensus": {
+        "recoveryRate": 0.768,
+        "wrongRate": 0.024,
+        "rejectRate": 0.208
+      }
+    },
+    "consensusMsMedian": 0.215
+  },
+  "errors": []
+}
